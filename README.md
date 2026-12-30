@@ -4,6 +4,8 @@
 
 Ich habe Agent Workflow für die Zusammenarbeit mit Claude Code und Codex entwickelt. Die Python-Werkzeuge richten Arbeitsverzeichnisse ein, protokollieren Entscheidungen und prüfen die Größe einer Änderung. Die Skills beschreiben, wann die Agenten nachfragen, was sie testen und wann sie die Arbeit zurückgeben.
 
+Dies ist die **öffentliche Version** meines Workflows. Die Demo läuft direkt nach dem Klonen. Für ein eigenes Projekt hinterlegst du deine Repository-Pfade, Basisbranches und Testbefehle in einer [lokalen Konfiguration](docs/setup.md#eigene-konfiguration). Je nach Team und Infrastruktur kannst du auch die Rollen im Review, die verwendeten Ports und die Regeln für Pull Requests anpassen.
+
 [Lokale Demo](#lokale-demo) · [Einrichtung](docs/setup.md) · [Ablauf](docs/workflow.md) · [Befehle](docs/cheatsheet.md)
 
 ## Lokale Demo
