@@ -1,49 +1,60 @@
 #!/usr/bin/env bash
-# Verlinkt jeden Skill unter skills/ in die Skill-Verzeichnisse beider Harnesses:
-#   ~/.claude/skills  Claude Code
-#   ~/.agents/skills  Codex und andere Agent-Skills-kompatible Harnesses (Codex folgt Symlinks)
-# Jeder Eintrag ist ein Symlink in dieses Repo; ein git pull aktualisiert beide.
-# Idempotent: ein zweiter Lauf aendert nichts. Links in dieses Repo, deren Ziel es nicht
-# mehr gibt (entfernte Skills), werden entfernt. Mit --unlink werden alle Links entfernt.
+# Installiert die Skills fuer Claude Code und Codex. Nur eigene Links werden entfernt.
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(cd "$(dirname "$0")/.." && pwd -P)"
+: "${HOME:?HOME fehlt}"
 DESTS=("$HOME/.claude/skills" "$HOME/.agents/skills")
 MODE="${1:-link}"
+if [[ $# -gt 1 || ( "$MODE" != "link" && "$MODE" != "--unlink" ) ]]; then
+  echo "Aufruf: $0 [--unlink]" >&2
+  exit 2
+fi
 
-names=(); srcs=()
-while IFS= read -r -d '' skill_md; do
-  src="$(dirname "$skill_md")"
-  names+=("$(basename "$src")"); srcs+=("$src")
-done < <(find "$REPO/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -print0)
-
-for DEST in "${DESTS[@]}"; do
-  if [ -L "$DEST" ]; then
-    resolved="$(readlink -f "$DEST")"
-    case "$resolved" in "$REPO"|"$REPO"/*)
-      echo "Fehler: $DEST ist ein Symlink in dieses Repo ($resolved). Entfernen und neu starten." >&2; exit 1;;
+# Erst beide Ziele pruefen, damit ein Namenskonflikt keine halbe Installation erzeugt.
+for dest in "${DESTS[@]}"; do
+  if [[ -d "$dest" ]]; then
+    resolved="$(cd "$dest" && pwd -P)"
+    case "$resolved" in
+      "$REPO"|"$REPO"/*) echo "Abbruch: $dest liegt im Projekt." >&2; exit 1 ;;
     esac
+  elif [[ -L "$dest" || -e "$dest" ]]; then
+    echo "Abbruch: $dest ist kein nutzbares Verzeichnis." >&2
+    exit 1
   fi
-  mkdir -p "$DEST"
-  for link in "$DEST"/*; do
-    [ -L "$link" ] || continue
-    case "$(readlink "$link")" in "$REPO/skills/"*)
-      [ -e "$link" ] || { rm "$link"; echo "entfernt $link (Skill gibt es nicht mehr)"; };;
-    esac
+  [[ "$MODE" == "link" ]] || continue
+  for skill in "$REPO"/skills/*/SKILL.md; do
+    [[ -f "$skill" ]] || continue
+    src="$(dirname "$skill")"
+    target="$dest/${src##*/}"
+    if [[ -e "$target" || -L "$target" ]]; then
+      [[ -L "$target" && "$(readlink "$target")" == "$src" ]] && continue
+      echo "Abbruch: $target ist bereits belegt. Bestehende Skills bleiben erhalten." >&2
+      exit 1
+    fi
   done
-  for i in "${!names[@]}"; do
-    name="${names[$i]}"; src="${srcs[$i]}"; target="$DEST/$name"
-    if [ "$MODE" = "--unlink" ]; then
-      [ -L "$target" ] && rm "$target" && echo "entfernt $target" || true
-      continue
+done
+
+for dest in "${DESTS[@]}"; do
+  if [[ "$MODE" == "link" ]]; then
+    mkdir -p "$dest"
+  fi
+  for target in "$dest"/*; do
+    [[ -L "$target" ]] || continue
+    src="$REPO/skills/${target##*/}"
+    [[ "$(readlink "$target")" == "$src" ]] || continue
+    if [[ "$MODE" == "--unlink" || ! -f "$src/SKILL.md" ]]; then
+      unlink "$target"
+      echo "entfernt $target"
     fi
-    if [ -e "$target" ] && [ ! -L "$target" ]; then
-      echo "Fehler: $target existiert als echtes Verzeichnis, nicht als Link. Von Hand entscheiden." >&2; exit 1
-    fi
-    if [ "$(readlink "$target" 2>/dev/null || true)" = "$src" ]; then
-      echo "ok      $name ($DEST)"
-    else
-      ln -sfn "$src" "$target"; echo "verlinkt $name -> $src ($DEST)"
-    fi
+  done
+  [[ "$MODE" == "link" ]] || continue
+  for skill in "$REPO"/skills/*/SKILL.md; do
+    [[ -f "$skill" ]] || continue
+    src="$(dirname "$skill")"
+    target="$dest/${src##*/}"
+    [[ -L "$target" ]] && continue
+    ln -s "$src" "$target"
+    echo "verlinkt $target -> $src"
   done
 done
