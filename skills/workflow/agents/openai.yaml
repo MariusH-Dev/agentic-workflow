@@ -1,0 +1,5 @@
+interface:
+  display_name: "Workflow"
+  short_description: "Welcher Workflow-Skill passt zur Lage"
+policy:
+  allow_implicit_invocation: false

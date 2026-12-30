@@ -1,0 +1,25 @@
+id = "workflow"
+name = "Entwicklungs-Workflow"
+version = "0.1.0"
+min_herdr_version = "0.8.0"
+description = "Agentischer Entwicklungs-Workflow als Skill-Schicht über Matt Pococks Skills, Profile feature und solo: Feature, Solo, Bugfix, Analyse, Review, PR, Merge-Konflikte, Retro, Abschluss. Die Skills liegen unter skills/ und werden per scripts/link-skills.sh in die Harnesses verlinkt; Herdr trägt das Cheat-Sheet."
+platforms = ["macos"]
+
+# Cheat-Sheet: rendert docs/cheatsheet.md mit glow; ./help.sh setup zeigt die Einrichtung.
+[[panes]]
+id = "cheatsheet"
+title = "Workflow: Cheat-Sheet"
+description = "Alle Skills mit Argumenten, Kommandos des Space-Werkzeugs, Herdr-Tasten."
+placement = "popup"
+width = "85%"
+height = "85%"
+command = ["./help.sh"]
+
+[[panes]]
+id = "setup"
+title = "Workflow: Setup"
+description = "Einrichtung in beiden Harnesses, Bausteine, Regeln."
+placement = "popup"
+width = "85%"
+height = "85%"
+command = ["./help.sh", "setup"]

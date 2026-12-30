@@ -1,0 +1,5 @@
+interface:
+  display_name: "Bugfix"
+  short_description: "Reproduzierbaren Bug bis Fix, Review und PR führen"
+policy:
+  allow_implicit_invocation: false

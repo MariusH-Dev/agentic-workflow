@@ -1,0 +1,5 @@
+interface:
+  display_name: "Solo"
+  short_description: "Winzige Änderung in einem Worktree bis zum PR"
+policy:
+  allow_implicit_invocation: false

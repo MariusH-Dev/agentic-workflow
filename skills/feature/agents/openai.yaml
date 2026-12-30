@@ -1,0 +1,5 @@
+interface:
+  display_name: "Feature"
+  short_description: "Ein Feature Schritt für Schritt bis zum Abschluss"
+policy:
+  allow_implicit_invocation: false

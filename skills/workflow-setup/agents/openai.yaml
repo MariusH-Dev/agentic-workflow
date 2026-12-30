@@ -1,0 +1,5 @@
+interface:
+  display_name: "Workflow-Setup"
+  short_description: "Workflow einrichten oder prüfen"
+policy:
+  allow_implicit_invocation: false

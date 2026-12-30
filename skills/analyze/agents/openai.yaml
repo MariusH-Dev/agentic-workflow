@@ -1,0 +1,5 @@
+interface:
+  display_name: "Analyze"
+  short_description: "Vorfall analysieren, Bug-Befund mit Belegen anlegen"
+policy:
+  allow_implicit_invocation: false

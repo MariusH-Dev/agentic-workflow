@@ -1,0 +1,5 @@
+interface:
+  display_name: "Merge-Konflikte"
+  short_description: "Merge- oder Rebase-Konflikte nach Absicht lösen"
+policy:
+  allow_implicit_invocation: false
