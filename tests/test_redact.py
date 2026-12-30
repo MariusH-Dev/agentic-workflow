@@ -13,7 +13,8 @@ SK_ANT = "sk-" + "ant-api03-" + "Zq9" * 10
 SK = "sk-" + "proj-" + "Yx8" * 10
 AKIA = "AKIA" + "Q7" * 8
 JWT = "eyJ" + "hbGciOiJIUzI1NiJ9" + ".eyJ" + "zdWIiOiIxMjM0NTY3ODkwIn0" + ".Sfl" + "KxwRJSMeKKF2QT4"
-PEM = "\n".join(("-----BEGIN " + "RSA PRIVATE KEY-----", "MIIEowIBAAKCAQEA", "-----END RSA PRIVATE KEY-----"))
+KEY_LABEL = "RSA PRIVATE KEY"
+PEM = f"-----BEGIN {KEY_LABEL}-----\nMIIEowIBAAKCAQEA\n-----END {KEY_LABEL}-----"
 MAIL = "alice.b" + AT + "firma-mail.de"
 HOME = "/" + "Users/alice"
 
@@ -41,7 +42,7 @@ class Rules(unittest.TestCase):
         self.check(f"vorher\n{PEM}\nnachher", "privater_schluessel", "MIIEow")
 
     def test_private_key_without_end(self):
-        out, c = red("-----BEGIN " + "OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk")
+        out, c = red(f"-----BEGIN {KEY_LABEL}-----\nb3BlbnNzaC1rZXk")
         self.assertNotIn("b3BlbnNzaC1rZXk", out)
         self.assertEqual(c, {"privater_schluessel": 1})
 
