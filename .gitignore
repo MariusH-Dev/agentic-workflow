@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.local.toml
+overlays/*
+!overlays/.gitkeep
+docs/agent-artifacts/
+.agent-evidence-archive/
+.worktrees/
+*.bak
+*.orig
+*.swp

@@ -1,0 +1,92 @@
+# Konfiguration des Entwicklungs-Workflows: tools/space.py, scripts/pr_size.py,
+# scripts/overlay.py. Vertrag: docs/space-tool.md. Pfad ueberschreibbar mit
+# WORKFLOW_CONFIG. Diese Datei ist eine Vorlage. Private Werte nur in der
+# persönlichen Kopie ergänzen, siehe docs/setup.md:
+# export WORKFLOW_CONFIG="$HOME/.config/agent-workflow/workflow.toml"
+#
+# Auflösung eines Werts: [repos.<key>] -> [profiles.<profil>] -> [defaults].
+# Das Profil kommt aus der space.json des Spaces (feature | solo).
+#
+# tracker        local: Spec und Tickets im Space-Ordner (docs/trackers/local.md);
+#                github: Issues, Project und PR ueber tools/gh_tracker.py
+#                (docs/github-tracker.md)
+# agent_docs     committed | overlay
+#                committed: GLOSSARY.md, docs/adr/, CODING_STANDARDS.md, docs/agents/
+#                           liegen im Repo und werden committet
+#                overlay:   dieselben Dateien liegen unter overlays/<repo>/ dieses
+#                           Plugins, werden pro Worktree verlinkt und ueber
+#                           info/exclude ausgeblendet (scripts/overlay.py)
+# pr_template    matt:  Summary mit Visual, Evidence, Merge Danger
+#                prose: drei bis acht Saetze, kein Geruest
+# decisions      wo Produktentscheidungen (DEC) liegen: "repo" oder Ordner im Wiki;
+#                ADRs liegen immer im Repo oder Overlay
+# release_branch Branch mit dem Produktivstand; was darin liegt, gilt als live,
+#                was nur in base liegt, als Test
+# pr_budget_lines   Obergrenze je PR: geaenderte Zeilen Code ohne Tests,
+#                   Generiertes und Doku (scripts/pr_size.py misst)
+# pr_budget_tickets Obergrenze fuer die Tasks einer Story; eine Story ist ein PR
+
+[defaults]
+agent_docs        = "committed"   # committed | overlay
+pr_template       = "matt"        # matt | prose
+release_branch    = "main"
+pr_budget_lines   = 800
+pr_budget_tickets = 5
+
+[layout]
+worktree_root     = "~/Dev/.worktrees"
+port_step         = 100           # Space n: Port + (n + 1) * port_step
+warn_spaces       = 6             # Warnung ab so vielen offenen Spaces eines Profils
+reserved_ports    = []            # nie vergeben; belegt -> naechster freier Port
+context_threshold = 40            # Prozent; darueber wird recycelt
+
+[profiles.feature]
+tracker           = "local"       # local | github
+# github_project  = 1             # Nummer des GitHub-Projects (Owner = Owner des Repos), optional
+orchestrator_kind = "claude"
+worker_kind       = "claude"
+reviewer_kind     = "codex"
+
+[profiles.solo]
+tracker           = "local"
+worker_kind       = "claude"
+reviewer_kind     = "codex"
+pr_budget_lines   = 60
+pr_budget_tickets = 1
+
+[repos]
+# Je Repo ein Eintrag; <key> ist das Argument fuer stage2 und solo.
+# name          Ordnername des Worktrees im Space
+# checkout      Haupt-Checkout
+# base          Ref, von dem Branches abzweigen und in dem sie am Ende liegen
+# fetch         vor dem Abzweigen `git fetch origin` (false ohne Remote)
+# branch_prefix Praefix, Branch = <prefix><slug>
+# agent_key     Kurzname: Worker <slug>-<agent_key>, Reviewer <slug>-<agent_key>-rev
+# check         Build und Tests (Worker, /pr, /solo)
+# seed_link     nicht getrackte Pflichtdateien, als Symlink in den Worktree
+# seed_clone    Verzeichnisse, per APFS-Clone (cp -c) kopiert
+# ports         Ports des Haupt-Checkouts; Space n bekommt (n + 1) * port_step dazu
+# run           Startbefehle mit {portname}
+# notes         Regeln fuer die CLAUDE.local.md des Worktrees
+# db            optional { engine, container, settings, key }; stage2/solo legen per
+#               scripts/space_db.py <quelle>_<slug> an, teardown loescht sie
+# agent_docs, pr_template, release_branch, pr_budget_*: ueberschreiben Profil und [defaults]
+# github        "owner/name" fuer tracker = "github" (Issues, PR)
+
+# [repos.example]
+# name          = "example"
+# checkout      = "~/Dev/example"
+# base          = "main"
+# fetch         = false
+# branch_prefix = ""
+# agent_key     = "ex"
+# check         = "npm test"
+# seed_link     = [".env.local"]
+# seed_clone    = ["node_modules"]
+# ports         = { web = 5173 }
+# run           = ["npm run dev -- --port {web}"]
+# notes         = ["Migrationen nur ueber npm run migrate"]
+# db            = { engine = "postgres", container = "dev-pg", settings = "appsettings.Development.json", key = "Default" }
+# agent_docs    = "overlay"
+# pr_template   = "prose"
+# github        = "owner/example"   # Pflicht bei tracker = "github"
